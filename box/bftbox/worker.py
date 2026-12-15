@@ -6,7 +6,6 @@ import concurrent.futures
 import logging
 
 from prometheus_client import start_http_server
-from temporalio.client import Client
 from temporalio.worker import Worker
 from temporalio.worker.workflow_sandbox import SandboxedWorkflowRunner, SandboxRestrictions
 
@@ -15,6 +14,7 @@ from .activities import Activities
 from .llm import OpenAIProducer
 from .metrics import WORKER_REGISTRY, timed
 from .store import make_store
+from .temporal_client import connect_temporal
 from .workflow import InitiativeWorkflow
 
 
@@ -37,7 +37,7 @@ async def main():
             logging.warning("Postgres не готов (%s), повтор", e)
             await asyncio.sleep(2)
     start_http_server(int(config.env("METRICS_PORT", "9101")), addr=config.env("METRICS_HOST", "0.0.0.0"), registry=WORKER_REGISTRY)   # время и исходы вызовов модели
-    client = await Client.connect(config.TEMPORAL_ADDRESS, namespace=config.TEMPORAL_NAMESPACE)
+    client = await connect_temporal()
 
     # Мосты Т12: диспетчер указаний (Трекер/Matrix) и слушатель ответов —
     # фоновым циклом рядом с воркером; выключены, если не настроен трекер.

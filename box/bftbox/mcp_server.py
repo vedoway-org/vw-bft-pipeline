@@ -27,10 +27,10 @@ _box = None
 async def box():
     global _box
     if _box is None:
-        from temporalio.client import Client
+        from .temporal_client import connect_temporal
         from .service import Box
         store = make_store(config.DATABASE_URL)
-        client = await Client.connect(config.TEMPORAL_ADDRESS, namespace=config.TEMPORAL_NAMESPACE)
+        client = await connect_temporal()
         _box = Box(client, store, Policy.load(), config.admins())
     return _box
 
